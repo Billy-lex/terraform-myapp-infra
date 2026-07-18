@@ -2,6 +2,17 @@ provider "aws" {
   region = "us-east-1"
 }
 
+terraform {
+    required_version = ">= 0.12"
+    backend "s3" {
+        bucket = "myapp-terraform-state-bucket123"
+        key = "myapp/state.tfstate"
+        region = "us-east-1"
+        use_lockfile = true
+        encrypt = true
+    }
+}
+
 resource "aws_vpc" "myapp-vpc" {
     cidr_block = var.vpc_cird_block
     tags = {
