@@ -30,9 +30,23 @@ module "myapp-webserver" {
     public_key_location = var.public_key_location
     vpc_id = aws_vpc.myapp-vpc.id
     image_name = var.image_name
-    subnet_id = module.myapp-subnet.subnet-1.id 
+    subnet_id = module.myapp-subnet.subnet-1.id
     alb_subnet_ids = [module.myapp-subnet.subnet-1.id, module.myapp-subnet.subnet-2.id]
     asg_desired = var.asg_desired
     asg_max = var.asg_max
     asg_min = var.asg_min
+}
+
+module "myapp-database" {
+    source                      = "./modules/database"
+    env_prefix                  = var.env_prefix
+    vpc_id                      = aws_vpc.myapp-vpc.id
+    subnet_ids                  = [module.myapp-subnet.subnet-1.id, module.myapp-subnet.subnet-2.id]
+    allowed_security_groups     = [module.myapp-webserver.myapp-sg-id]
+    db_username                 = var.db_username
+    db_password                 = var.db_password
+    instance_class              = var.db_instance_class
+    allocated_storage           = var.db_allocated_storage
+    db_name                     = var.db_name
+    skip_final_snapshot         = var.db_skip_final_snapshot
 }

@@ -13,3 +13,8 @@ output "alb_dns_name" {
 output "asg_name" {
     value = aws_autoscaling_group.myapp-asg.name
 }
+
+output "myapp-sg-id" {
+  description = "Security group ID for the web application"
+  value       = aws_security_group.myapp-sg.id
+}
