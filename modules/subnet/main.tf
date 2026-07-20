@@ -7,6 +7,15 @@ resource "aws_subnet" "myapp-subnet-1" {
     }
 }
 
+resource "aws_subnet" "myapp-subnet-2" {
+    vpc_id = var.vpc_id
+    cidr_block = var.subnet_2_cidr_block
+    availability_zone = var.avail_zone_2
+    tags = {
+        Name = "${var.env_prefix}-subnet-2"
+    }
+}
+
 resource "aws_internet_gateway" "myapp-igw" {
     vpc_id = var.vpc_id
     tags = {
