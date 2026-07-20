@@ -64,6 +64,34 @@ resource "aws_key_pair" "ssh-key" {
   public_key = file(var.public_key_location)
 }
 
+# --- SSM IAM Role for EC2 ---
+resource "aws_iam_role" "ssm_role" {
+  name = "${var.env_prefix}-ssm-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Name = "${var.env_prefix}-ssm-role"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "ssm_core" {
+  role       = aws_iam_role.ssm_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "ssm_profile" {
+  name = "${var.env_prefix}-ssm-profile"
+  role = aws_iam_role.ssm_role.name
+}
+
 # resource "aws_instance" "myapp-server" {
 #     ami = data.aws_ami.latest-amazon-linux-image.id
 #     instance_type = var.instance_type
@@ -125,10 +153,13 @@ resource "aws_lb_listener" "myapp-listener" {
 
 # --- Launch Template ---
 resource "aws_launch_template" "myapp-lt" {
-  name_prefix   = "${var.env_prefix}-lt-"
-  image_id      = data.aws_ami.latest-amazon-linux-image.id
-  instance_type = var.instance_type
-  key_name      = aws_key_pair.ssh-key.key_name
+  name_prefix            = "${var.env_prefix}-lt-"
+  image_id               = data.aws_ami.latest-amazon-linux-image.id
+  instance_type          = var.instance_type
+  key_name               = aws_key_pair.ssh-key.key_name
+  iam_instance_profile {
+    arn = aws_iam_instance_profile.ssm_profile.arn
+  }
 
   vpc_security_group_ids = [aws_security_group.myapp-sg.id]
 
