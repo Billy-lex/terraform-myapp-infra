@@ -1,7 +1,34 @@
-output "subnet-1" {
-    value = aws_subnet.myapp-subnet-1
+output "public_subnet_ids" {
+  description = "IDs of public subnets (for ALB)"
+  value       = aws_subnet.public[*].id
 }
 
-output "subnet-2" {
-    value = aws_subnet.myapp-subnet-2
+output "private_asg_subnet_ids" {
+  description = "IDs of private subnets (for ASG)"
+  value       = aws_subnet.private_asg[*].id
+}
+
+output "private_db_subnet_ids" {
+  description = "IDs of private subnets (for DB)"
+  value       = aws_subnet.private_db[*].id
+}
+
+output "internet_gateway_id" {
+  description = "ID of the Internet Gateway"
+  value       = aws_internet_gateway.this.id
+}
+
+output "nat_gateway_id" {
+  description = "ID of the NAT Gateway"
+  value       = aws_nat_gateway.this.id
+}
+
+output "public_route_table_id" {
+  description = "ID of the public route table"
+  value       = aws_route_table.public.id
+}
+
+output "private_route_table_id" {
+  description = "ID of the private route table"
+  value       = aws_route_table.private.id
 }
